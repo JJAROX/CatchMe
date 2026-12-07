@@ -21,7 +21,7 @@ struct CalendarView: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 20) {
-                    CatchMeTopHeader(initials: "AN")
+                    CatchMeTopHeader()
                     
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 4) {

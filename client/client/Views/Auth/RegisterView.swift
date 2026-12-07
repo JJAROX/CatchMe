@@ -2,7 +2,7 @@ import SwiftUI
 
 struct RegisterView: View {
     @Environment(\.dismiss) private var dismiss
-    var onAuthSuccess: () -> Void
+    @EnvironmentObject var authVM: AuthViewModel
     
     @State private var name = ""
     @State private var email = ""
@@ -29,9 +29,15 @@ struct RegisterView: View {
                 }
                 
                 VStack(spacing: 12) {
-                    CatchMeTextField(placeholder: "Imię", text: $name)
+                    CatchMeTextField(placeholder: "Imię i nazwisko", text: $name)
+                        .accessibilityIdentifier("register_name_field")
+                    
                     CatchMeTextField(placeholder: "Adres e-mail", text: $email)
+                        .keyboardType(.emailAddress)
+                        .accessibilityIdentifier("register_email_field")
+                    
                     CatchMeTextField(placeholder: "Hasło", text: $password, isSecure: true)
+                        .accessibilityIdentifier("register_password_field")
                 }
                 
                 Text("Użyj co najmniej 8 znaków.")
@@ -39,15 +45,42 @@ struct RegisterView: View {
                     .foregroundColor(CatchMeTheme.textSecondary)
                     .padding(.top, -6)
                 
+                if let error = authVM.errorMessage {
+                    Text(error)
+                        .font(.system(size: 13))
+                        .foregroundColor(.red)
+                        .accessibilityIdentifier("register_error_text")
+                }
+                
                 Text("Tworząc konto, akceptujesz **Regulamin** i **Politykę prywatności**.")
                     .font(.system(size: 12))
                     .foregroundColor(CatchMeTheme.textSecondary)
                     .tint(CatchMeTheme.primaryGreen)
                 
-                PrimaryButton(title: "Utwórz konto") {
-                    onAuthSuccess()
+                if authVM.isLoading {
+                    HStack {
+                        Spacer()
+                        ProgressView("Tworzenie konta...")
+                            .tint(CatchMeTheme.primaryGreen)
+                        Spacer()
+                    }
+                    .frame(height: 52)
+                } else {
+                    PrimaryButton(title: "Utwórz konto") {
+                        Task {
+                            let success = await authVM.register(
+                                fullName: name,
+                                email: email,
+                                password: password
+                            )
+                            if success {
+                                dismiss()
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("register_submit_button")
+                    .padding(.top, 4)
                 }
-                .padding(.top, 4)
             }
             .padding(.horizontal, 24)
             
@@ -57,6 +90,7 @@ struct RegisterView: View {
                 Text("Masz już konto?")
                     .foregroundColor(CatchMeTheme.textSecondary)
                 Button("Zaloguj się") {
+                    authVM.errorMessage = nil
                     dismiss()
                 }
                 .fontWeight(.semibold)

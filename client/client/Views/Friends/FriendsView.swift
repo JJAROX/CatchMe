@@ -1,43 +1,26 @@
 import SwiftUI
 
-struct FriendItem: Identifiable {
-    let id = UUID()
-    let initials: String
-    let name: String
-    let group: String
-    let bgColor: Color
-    let fgColor: Color
-}
-
 struct FriendsView: View {
     @State private var searchText = ""
-    @State private var pendingInvite: FriendItem? = FriendItem(
-        initials: "MK",
-        name: "Michał Kamiński",
-        group: "Z grupy Aktywnie w Warszawie",
-        bgColor: CatchMeTheme.softGreen,
-        fgColor: CatchMeTheme.primaryGreen
-    )
+    @State private var incomingRequests: [FriendRelationModel] = []
+    @State private var friends: [FriendRelationModel] = []
     
-    @State private var friends: [FriendItem] = [
-        FriendItem(initials: "KK", name: "Kasia Kowalska", group: "Kawa i rozmowy", bgColor: CatchMeTheme.iconBeigeBg, fgColor: CatchMeTheme.iconBeigeFg),
-        FriendItem(initials: "PW", name: "Piotr Wiśniewski", group: "Aktywnie w Warszawie", bgColor: CatchMeTheme.softGreen, fgColor: CatchMeTheme.primaryGreen),
-        FriendItem(initials: "OZ", name: "Ola Zielińska", group: "Planszówkowa ekipa", bgColor: CatchMeTheme.iconPurpleBg, fgColor: CatchMeTheme.iconPurpleFg),
-        FriendItem(initials: "ML", name: "Marta Lewandowska", group: "Kawa i rozmowy", bgColor: CatchMeTheme.iconBeigeBg, fgColor: CatchMeTheme.iconBeigeFg)
-    ]
+    @State private var isLoading = false
+    @State private var errorMessage: String?
+    @State private var showAddFriendSheet = false
     
-    var filteredFriends: [FriendItem] {
+    var filteredFriends: [FriendRelationModel] {
         if searchText.isEmpty { return friends }
         return friends.filter {
-            $0.name.localizedCaseInsensitiveContains(searchText) ||
-            $0.group.localizedCaseInsensitiveContains(searchText)
+            $0.fullName.localizedCaseInsensitiveContains(searchText) ||
+            $0.email.localizedCaseInsensitiveContains(searchText)
         }
     }
     
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 20) {
-                CatchMeTopHeader(initials: "AN")
+                CatchMeTopHeader()
                 
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -53,7 +36,7 @@ struct FriendsView: View {
                     Spacer()
                     
                     Button {
-                        // Akcja dodawania znajomego
+                        showAddFriendSheet = true
                     } label: {
                         Image(systemName: "person.badge.plus")
                             .font(.system(size: 16, weight: .medium))
@@ -62,136 +45,155 @@ struct FriendsView: View {
                             .background(CatchMeTheme.softGreen)
                             .cornerRadius(10)
                     }
+                    .accessibilityIdentifier("add_friend_button")
                 }
                 
                 CatchMeSearchBar(placeholder: "Szukaj znajomego", text: $searchText)
                 
-                // Sekcja zaproszeń
-                if let invite = pendingInvite {
+                if isLoading {
+                    HStack {
+                        Spacer()
+                        ProgressView("Ładowanie znajomych...")
+                            .tint(CatchMeTheme.primaryGreen)
+                        Spacer()
+                    }
+                    .padding(.vertical, 32)
+                } else if let errorMessage {
+                    ErrorStateCard(message: errorMessage) {
+                        Task { await loadFriends() }
+                    }
+                } else {
+                    // Sekcja zaproszeń z bazy
+                    if !incomingRequests.isEmpty {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Text("Zaproszenia")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundColor(CatchMeTheme.textPrimary)
+                                
+                                Spacer()
+                                
+                                Text("\(incomingRequests.count) nowe")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundColor(CatchMeTheme.primaryGreen)
+                            }
+                            
+                            ForEach(incomingRequests) { invite in
+                                let colors = invite.avatarColors
+                                VStack(spacing: 14) {
+                                    HStack(spacing: 12) {
+                                        Text(invite.initials)
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .foregroundColor(colors.fg)
+                                            .frame(width: 42, height: 42)
+                                            .background(colors.bg)
+                                            .clipShape(Circle())
+                                        
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(invite.fullName)
+                                                .font(.system(size: 15, weight: .semibold))
+                                                .foregroundColor(CatchMeTheme.textPrimary)
+                                            
+                                            Text(invite.email)
+                                                .font(.system(size: 12))
+                                                .foregroundColor(CatchMeTheme.textSecondary)
+                                        }
+                                        
+                                        Spacer()
+                                    }
+                                    
+                                    HStack(spacing: 10) {
+                                        Button {
+                                            Task { await handleInvite(id: invite.id, action: "accept") }
+                                        } label: {
+                                            Text("Akceptuj")
+                                                .font(.system(size: 14, weight: .semibold))
+                                                .foregroundColor(.white)
+                                                .frame(maxWidth: .infinity)
+                                                .frame(height: 40)
+                                                .background(CatchMeTheme.primaryGreen)
+                                                .cornerRadius(10)
+                                        }
+                                        
+                                        Button {
+                                            Task { await handleInvite(id: invite.id, action: "reject") }
+                                        } label: {
+                                            Text("Odrzuć")
+                                                .font(.system(size: 14, weight: .medium))
+                                                .foregroundColor(CatchMeTheme.textSecondary)
+                                                .frame(maxWidth: .infinity)
+                                                .frame(height: 40)
+                                                .background(CatchMeTheme.surfaceGray)
+                                                .cornerRadius(10)
+                                        }
+                                    }
+                                }
+                                .padding(14)
+                                .background(Color.white)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(CatchMeTheme.softGreenBorder, lineWidth: 1)
+                                )
+                                .cornerRadius(16)
+                            }
+                        }
+                    }
+                    
+                    // Sekcja Twoi znajomi
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Text("Zaproszenia")
+                            Text("Twoi znajomi")
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundColor(CatchMeTheme.textPrimary)
                             
                             Spacer()
                             
-                            Text("1 nowe")
+                            Text("\(filteredFriends.count)")
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(CatchMeTheme.primaryGreen)
                         }
                         
-                        VStack(spacing: 14) {
-                            HStack(spacing: 12) {
-                                Text(invite.initials)
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(invite.fgColor)
-                                    .frame(width: 42, height: 42)
-                                    .background(invite.bgColor)
-                                    .clipShape(Circle())
-                                
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(invite.name)
-                                        .font(.system(size: 15, weight: .semibold))
-                                        .foregroundColor(CatchMeTheme.textPrimary)
-                                    
-                                    Text(invite.group)
-                                        .font(.system(size: 12))
-                                        .foregroundColor(CatchMeTheme.textSecondary)
-                                }
-                                
-                                Spacer()
-                            }
-                            
-                            HStack(spacing: 10) {
-                                Button {
-                                    withAnimation {
-                                        friends.insert(
-                                            FriendItem(initials: invite.initials, name: invite.name, group: "Aktywnie w Warszawie", bgColor: invite.bgColor, fgColor: invite.fgColor),
-                                            at: 0
-                                        )
-                                        pendingInvite = nil
-                                    }
-                                } label: {
-                                    Text("Akceptuj")
-                                        .font(.system(size: 14, weight: .semibold))
-                                        .foregroundColor(.white)
-                                        .frame(maxWidth: .infinity)
-                                        .frame(height: 40)
-                                        .background(CatchMeTheme.primaryGreen)
-                                        .cornerRadius(10)
-                                }
-                                
-                                Button {
-                                    withAnimation { pendingInvite = nil }
-                                } label: {
-                                    Text("Odrzuć")
-                                        .font(.system(size: 14, weight: .medium))
-                                        .foregroundColor(CatchMeTheme.textSecondary)
-                                        .frame(maxWidth: .infinity)
-                                        .frame(height: 40)
-                                        .background(CatchMeTheme.surfaceGray)
-                                        .cornerRadius(10)
-                                }
-                            }
-                        }
-                        .padding(14)
-                        .background(Color.white)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16)
-                                .stroke(CatchMeTheme.softGreenBorder, lineWidth: 1)
-                        )
-                        .cornerRadius(16)
-                    }
-                }
-                
-                // Sekcja Twoi znajomi
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Text("Twoi znajomi")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(CatchMeTheme.textPrimary)
-                        
-                        Spacer()
-                        
-                        Text("\(filteredFriends.count) osoby")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(CatchMeTheme.primaryGreen)
-                    }
-                    
-                    VStack(spacing: 10) {
-                        ForEach(filteredFriends) { friend in
-                            HStack(spacing: 12) {
-                                Text(friend.initials)
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(friend.fgColor)
-                                    .frame(width: 40, height: 40)
-                                    .background(friend.bgColor)
-                                    .clipShape(Circle())
-                                
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(friend.name)
-                                        .font(.system(size: 15, weight: .semibold))
-                                        .foregroundColor(CatchMeTheme.textPrimary)
-                                    
-                                    Text(friend.group)
-                                        .font(.system(size: 12))
-                                        .foregroundColor(CatchMeTheme.textSecondary)
-                                }
-                                
-                                Spacer()
-                                
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 13))
-                                    .foregroundColor(CatchMeTheme.textSecondary)
-                            }
-                            .padding(14)
-                            .background(Color.white)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .stroke(CatchMeTheme.borderGray, lineWidth: 1)
+                        if filteredFriends.isEmpty {
+                            EmptyStateCard(
+                                icon: "person.2",
+                                title: searchText.isEmpty ? "Brak znajomych" : "Brak wyników",
+                                subtitle: searchText.isEmpty
+                                    ? "Kliknij ikonę w prawym górnym rogu i wyślij zaproszenie po adresie e-mail."
+                                    : "Nikt nie pasuje do frazy „\(searchText)”."
                             )
-                            .cornerRadius(16)
+                        } else {
+                            VStack(spacing: 10) {
+                                ForEach(filteredFriends) { friend in
+                                    let colors = friend.avatarColors
+                                    HStack(spacing: 12) {
+                                        Text(friend.initials)
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .foregroundColor(colors.fg)
+                                            .frame(width: 40, height: 40)
+                                            .background(colors.bg)
+                                            .clipShape(Circle())
+                                        
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(friend.fullName)
+                                                .font(.system(size: 15, weight: .semibold))
+                                                .foregroundColor(CatchMeTheme.textPrimary)
+                                            
+                                            Text(friend.email)
+                                                .font(.system(size: 12))
+                                                .foregroundColor(CatchMeTheme.textSecondary)
+                                        }
+                                        
+                                        Spacer()
+                                    }
+                                    .padding(14)
+                                    .background(Color.white)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 16)
+                                            .stroke(CatchMeTheme.borderGray, lineWidth: 1)
+                                    )
+                                    .cornerRadius(16)
+                                }
+                            }
                         }
                     }
                 }
@@ -200,6 +202,107 @@ struct FriendsView: View {
             .padding(.top, 12)
             .padding(.bottom, 24)
         }
+        .refreshable {
+            await loadFriends()
+        }
+        .task {
+            await loadFriends()
+        }
+        .sheet(isPresented: $showAddFriendSheet) {
+            AddFriendSheet {
+                Task { await loadFriends() }
+            }
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
+        }
         .background(CatchMeTheme.background)
+    }
+    
+    private func loadFriends() async {
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+        
+        do {
+            let response = try await APIService.shared.fetchFriends()
+            incomingRequests = response.incomingRequests
+            friends = response.friends
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+    
+    private func handleInvite(id: String, action: String) async {
+        do {
+            _ = try await APIService.shared.respondToFriendRequest(id: id, action: action)
+            await loadFriends()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}
+
+struct AddFriendSheet: View {
+    var onSent: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    
+    @State private var email = ""
+    @State private var isSending = false
+    @State private var statusMessage: String?
+    @State private var isError = false
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("Zaproś znajomego")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundColor(CatchMeTheme.textPrimary)
+            
+            Text("Wpisz adres e-mail osoby, która ma już konto w CatchMe.")
+                .font(.system(size: 14))
+                .foregroundColor(CatchMeTheme.textSecondary)
+            
+            CatchMeTextField(placeholder: "Adres e-mail znajomego", text: $email)
+                .keyboardType(.emailAddress)
+            
+            if let statusMessage {
+                Text(statusMessage)
+                    .font(.system(size: 13))
+                    .foregroundColor(isError ? .red : CatchMeTheme.primaryGreen)
+            }
+            
+            if isSending {
+                HStack {
+                    Spacer()
+                    ProgressView().tint(CatchMeTheme.primaryGreen)
+                    Spacer()
+                }
+                .frame(height: 52)
+            } else {
+                PrimaryButton(title: "Wyślij zaproszenie") {
+                    Task { await sendRequest() }
+                }
+            }
+            
+            Spacer()
+        }
+        .padding(24)
+        .background(CatchMeTheme.background)
+    }
+    
+    private func sendRequest() async {
+        isSending = true
+        statusMessage = nil
+        defer { isSending = false }
+        
+        do {
+            let res = try await APIService.shared.sendFriendRequest(email: email)
+            isError = false
+            statusMessage = res.message
+            email = ""
+            onSent()
+        } catch {
+            isError = true
+            statusMessage = error.localizedDescription
+        }
     }
 }

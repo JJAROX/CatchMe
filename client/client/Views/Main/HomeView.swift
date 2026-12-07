@@ -1,16 +1,18 @@
 import SwiftUI
 
 struct HomeView: View {
+    @EnvironmentObject var authVM: AuthViewModel
     var onSeeAllGroups: () -> Void
     @EnvironmentObject var appData: AppDataViewModel
+    @State private var selectedMeeting: MeetingModel?
     
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 24) {
-                CatchMeTopHeader(initials: "AN")
+                CatchMeTopHeader()
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Cześć Ania")
+                    Text("Cześć \(authVM.currentUser?.firstName ?? "Użytkowniku")")
                         .font(.system(size: 28, weight: .bold))
                         .foregroundColor(CatchMeTheme.textPrimary)
                     
@@ -59,6 +61,7 @@ struct HomeView: View {
                             VStack(spacing: 10) {
                                 ForEach(appData.meetings) { meeting in
                                     MeetingCardRow(meeting: meeting)
+                                        .onTapGesture { selectedMeeting = meeting }
                                 }
                             }
                         }
@@ -102,6 +105,11 @@ struct HomeView: View {
             await appData.loadAll()
         }
         .background(CatchMeTheme.background)
+        .sheet(item: $selectedMeeting) { meeting in
+            MeetingMapSheet(meeting: meeting)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
     }
 }
 

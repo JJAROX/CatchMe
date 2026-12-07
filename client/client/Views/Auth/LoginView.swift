@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LoginView: View {
-    var onLoginSuccess: () -> Void
+    @EnvironmentObject var authVM: AuthViewModel
     
     @State private var email = ""
     @State private var password = ""
@@ -29,8 +29,19 @@ struct LoginView: View {
                 }
                 
                 VStack(spacing: 12) {
-                    CatchMeTextField(placeholder: "E-mail lub Login", text: $email)
+                    CatchMeTextField(placeholder: "E-mail", text: $email)
+                        .keyboardType(.emailAddress)
+                        .accessibilityIdentifier("login_email_field")
+                    
                     CatchMeTextField(placeholder: "Hasło", text: $password, isSecure: true)
+                        .accessibilityIdentifier("login_password_field")
+                }
+                
+                if let error = authVM.errorMessage {
+                    Text(error)
+                        .font(.system(size: 13))
+                        .foregroundColor(.red)
+                        .accessibilityIdentifier("login_error_text")
                 }
                 
                 HStack {
@@ -43,10 +54,23 @@ struct LoginView: View {
                 }
                 .padding(.top, -4)
                 
-                PrimaryButton(title: "Zaloguj się") {
-                    onLoginSuccess()
+                if authVM.isLoading {
+                    HStack {
+                        Spacer()
+                        ProgressView("Logowanie...")
+                            .tint(CatchMeTheme.primaryGreen)
+                        Spacer()
+                    }
+                    .frame(height: 52)
+                } else {
+                    PrimaryButton(title: "Zaloguj się") {
+                        Task {
+                            await authVM.login(email: email, password: password)
+                        }
+                    }
+                    .accessibilityIdentifier("login_submit_button")
+                    .padding(.top, 8)
                 }
-                .padding(.top, 8)
             }
             .padding(.horizontal, 24)
             
@@ -56,20 +80,20 @@ struct LoginView: View {
                 Text("Nie masz konta?")
                     .foregroundColor(CatchMeTheme.textSecondary)
                 Button("Załóż konto") {
+                    authVM.errorMessage = nil
                     showRegister = true
                 }
                 .fontWeight(.semibold)
                 .foregroundColor(CatchMeTheme.primaryGreen)
+                .accessibilityIdentifier("go_to_register_button")
             }
             .font(.system(size: 14))
             .padding(.bottom, 24)
         }
         .background(CatchMeTheme.background.ignoresSafeArea())
         .fullScreenCover(isPresented: $showRegister) {
-            RegisterView(onAuthSuccess: {
-                showRegister = false
-                onLoginSuccess()
-            })
+            RegisterView()
+                .environmentObject(authVM)
         }
         .sheet(isPresented: $showForgotPassword) {
             ForgotPasswordView()

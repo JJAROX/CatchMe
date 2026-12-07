@@ -44,33 +44,51 @@ final class AppDataViewModel: ObservableObject {
     }
     
     func submitLocationVote(
-        dayLabel: String,
-        monthLabel: String,
-        slotTitle: String,
-        groupName: String,
-        locationChoice: String
-    ) async -> Bool {
-        isSubmitting = true
-        errorMessage = nil
-        defer { isSubmitting = false }
-        
-        do {
-            let newMeeting = try await APIService.shared.createMeetingVote(
-                dayLabel: dayLabel,
-                monthLabel: monthLabel,
-                slotTitle: slotTitle,
-                groupName: groupName,
-                locationChoice: locationChoice
-            )
-            meetings.insert(newMeeting, at: 0)
-            // Odświeżenie opisu najbliższego spotkania w grupach
-            if let updatedGroups = try? await APIService.shared.fetchGroups() {
-                groups = updatedGroups
+            dayLabel: String,
+            monthLabel: String,
+            slotTitle: String,
+            groupName: String,
+            locationChoice: String,
+            placeName: String,
+            address: String,
+            latitude: Double,
+            longitude: Double
+        ) async -> Bool {
+            isSubmitting = true
+            errorMessage = nil
+            defer { isSubmitting = false }
+            
+            do {
+                let newMeeting = try await APIService.shared.createMeetingVote(
+                    dayLabel: dayLabel,
+                    monthLabel: monthLabel,
+                    slotTitle: slotTitle,
+                    groupName: groupName,
+                    locationChoice: locationChoice,
+                    placeName: placeName,
+                    address: address,
+                    latitude: latitude,
+                    longitude: longitude
+                )
+                meetings.insert(newMeeting, at: 0)
+                if let updatedGroups = try? await APIService.shared.fetchGroups() {
+                    groups = updatedGroups
+                }
+                return true
+            } catch {
+                errorMessage = error.localizedDescription
+                return false
             }
-            return true
-        } catch {
-            errorMessage = error.localizedDescription
-            return false
         }
+        
+    func voteForMeeting(meetingId: Int) async -> Int? {
+            do {
+                let response = try await APIService.shared.voteForMeeting(meetingId: meetingId)
+                await loadAll()
+                return response.votesCount
+            } catch {
+                errorMessage = error.localizedDescription
+                return nil
+            }
     }
 }

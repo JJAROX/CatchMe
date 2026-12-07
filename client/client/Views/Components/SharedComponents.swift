@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Nagłówek aplikacji (Logo + Avatar)
 struct CatchMeTopHeader: View {
-    var initials: String = "AN"
+    @EnvironmentObject var authVM: AuthViewModel
     
     var body: some View {
         HStack {
@@ -12,7 +12,7 @@ struct CatchMeTopHeader: View {
             
             Spacer()
             
-            Text(initials)
+            Text(authVM.currentUser?.initials ?? "CM")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(CatchMeTheme.primaryGreen)
                 .frame(width: 34, height: 34)

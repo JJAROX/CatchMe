@@ -1,22 +1,17 @@
 import SwiftUI
 
-struct ProposedSlot: Identifiable {
-    let id = UUID()
-    let title: String
-    let dateSubtitle: String
-    let attendance: String
-    let isBest: Bool
-}
-
 struct FindTimeView: View {
     let groupName: String
-    @State private var selectedRangeIndex = 0
     
-    private let proposedSlots: [ProposedSlot] = [
-        ProposedSlot(title: "Piątek 19:00", dateSubtitle: "23 października", attendance: "8 z 8 osób", isBest: true),
-        ProposedSlot(title: "Sobota 18:30", dateSubtitle: "24 października", attendance: "7 z 8 osób", isBest: false),
-        ProposedSlot(title: "Niedziela 16:00", dateSubtitle: "25 października", attendance: "6 z 8 osób", isBest: false)
-    ]
+    @State private var selectedRangeIndex = 0
+    @State private var proposedSlots: [MatchedSlotModel] = []
+    @State private var totalMembers = 1
+    @State private var isMatching = false
+    @State private var matchError: String?
+    
+    private var selectedRangeType: String {
+        selectedRangeIndex == 0 ? "weekend" : "week"
+    }
     
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -28,7 +23,7 @@ struct FindTimeView: View {
                         .font(.system(size: 26, weight: .bold))
                         .foregroundColor(CatchMeTheme.textPrimary)
                     
-                    Text("Znajdź termin, który pasuje Waszej ekipie.")
+                    Text("Znajdź termin, który pasuje ekipie \(groupName).")
                         .font(.system(size: 14))
                         .foregroundColor(CatchMeTheme.textSecondary)
                 }
@@ -46,6 +41,7 @@ struct FindTimeView: View {
                         ) {
                             selectedRangeIndex = 0
                         }
+                        .accessibilityIdentifier("range_weekend_button")
                         
                         TimeRangeCard(
                             dates: "19–25 paź",
@@ -54,41 +50,72 @@ struct FindTimeView: View {
                         ) {
                             selectedRangeIndex = 1
                         }
+                        .accessibilityIdentifier("range_week_button")
                     }
                 }
                 
-                PrimaryButton(title: "Dopasuj wspólny czas") {
-                    // W kolejnym kroku: strzał do API analizującego dostępne okienka
-                }
-                
-                VStack(alignment: .leading, spacing: 12) {
+                if isMatching {
                     HStack {
-                        Text("Zaproponowane terminy")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(CatchMeTheme.textPrimary)
-                        
                         Spacer()
-                        
-                        Text("\(proposedSlots.count)")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(CatchMeTheme.primaryGreen)
+                        ProgressView("Dopasowywanie terminów...")
+                            .tint(CatchMeTheme.primaryGreen)
+                        Spacer()
                     }
-                    
-                    VStack(spacing: 10) {
-                        ForEach(proposedSlots) { slot in
-                            NavigationLink {
-                                LocationVoteView(slotTitle: slot.title, dateShort: "23 paź", groupName: groupName)
-                            } label: {
-                                ProposedSlotRow(slot: slot)
+                    .frame(height: 52)
+                } else {
+                    PrimaryButton(title: "Dopasuj wspólny czas") {
+                        Task { await fetchMatchedSlots() }
+                    }
+                    .accessibilityIdentifier("match_slots_button")
+                }
+                
+                if let matchError {
+                    ErrorStateCard(message: matchError) {
+                        Task { await fetchMatchedSlots() }
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("Zaproponowane terminy")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(CatchMeTheme.textPrimary)
+                            
+                            Spacer()
+                            
+                            Text("\(proposedSlots.count)")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(CatchMeTheme.primaryGreen)
+                        }
+                        
+                        if proposedSlots.isEmpty {
+                            EmptyStateCard(
+                                icon: "clock",
+                                title: "Brak dopasowanych terminów",
+                                subtitle: "Wybierz przedział i kliknij „Dopasuj wspólny czas”."
+                            )
+                        } else {
+                            VStack(spacing: 10) {
+                                ForEach(proposedSlots) { slot in
+                                    NavigationLink {
+                                        LocationVoteView(
+                                            slotTitle: slot.title,
+                                            dateShort: slot.dateShort,
+                                            groupName: groupName
+                                        )
+                                    } label: {
+                                        ProposedSlotRow(slot: slot)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier("slot_row_\(slot.id)")
+                                }
                             }
-                            .buttonStyle(.plain)
+                            
+                            Text("Na podstawie dostępności \(totalMembers) osób z grupy.")
+                                .font(.system(size: 12))
+                                .foregroundColor(CatchMeTheme.textSecondary)
+                                .padding(.top, 2)
                         }
                     }
-                    
-                    Text("Na podstawie dostępności 8 osób z grupy.")
-                        .font(.system(size: 12))
-                        .foregroundColor(CatchMeTheme.textSecondary)
-                        .padding(.top, 2)
                 }
             }
             .padding(.horizontal, 20)
@@ -97,6 +124,26 @@ struct FindTimeView: View {
         }
         .background(CatchMeTheme.background)
         .toolbar(.hidden, for: .navigationBar)
+        .task {
+            await fetchMatchedSlots()
+        }
+    }
+    
+    private func fetchMatchedSlots() async {
+        isMatching = true
+        matchError = nil
+        defer { isMatching = false }
+        
+        do {
+            let response = try await APIService.shared.matchSlots(
+                groupName: groupName,
+                rangeType: selectedRangeType
+            )
+            proposedSlots = response.slots
+            totalMembers = response.totalMembers
+        } catch {
+            matchError = error.localizedDescription
+        }
     }
 }
 
@@ -140,7 +187,7 @@ struct TimeRangeCard: View {
 }
 
 struct ProposedSlotRow: View {
-    let slot: ProposedSlot
+    let slot: MatchedSlotModel
     
     var body: some View {
         HStack(spacing: 12) {
@@ -169,7 +216,7 @@ struct ProposedSlotRow: View {
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(CatchMeTheme.primaryGreen)
                 }
-                Text(slot.attendance)
+                Text(slot.attendanceLabel)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(slot.isBest ? CatchMeTheme.primaryGreen : CatchMeTheme.textSecondary)
             }

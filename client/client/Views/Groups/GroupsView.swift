@@ -13,7 +13,7 @@ struct GroupsView: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 20) {
-                    CatchMeTopHeader(initials: "AN")
+                    CatchMeTopHeader()
                     
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Grupy")
