@@ -15,6 +15,7 @@ struct HomeView: View {
                     Text("Cześć \(authVM.currentUser?.firstName ?? "Użytkowniku")")
                         .font(.system(size: 28, weight: .bold))
                         .foregroundColor(CatchMeTheme.textPrimary)
+                        .accessibilityIdentifier("home_greeting_text")
                     
                     Text("Dobry dzień na spotkanie.")
                         .font(.system(size: 14))
@@ -61,6 +62,7 @@ struct HomeView: View {
                             VStack(spacing: 10) {
                                 ForEach(appData.meetings) { meeting in
                                     MeetingCardRow(meeting: meeting)
+                                        .accessibilityIdentifier("meeting_card_\(meeting.id)")
                                         .onTapGesture { selectedMeeting = meeting }
                                 }
                             }
@@ -79,6 +81,7 @@ struct HomeView: View {
                             Button("Zobacz wszystkie", action: onSeeAllGroups)
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(CatchMeTheme.primaryGreen)
+                                .accessibilityIdentifier("home_see_all_groups_button")
                         }
                         
                         if appData.groups.isEmpty {

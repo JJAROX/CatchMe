@@ -30,11 +30,13 @@ struct CreateGroupView: View {
                         .foregroundColor(CatchMeTheme.textPrimary)
                     
                     CatchMeTextField(placeholder: "Nazwa grupy (np. Planszówkowa ekipa)", text: $groupName)
+                        .accessibilityIdentifier("create_group_name_field")
                     
                     if let validationError {
                         Text(validationError)
                             .font(.system(size: 12))
                             .foregroundColor(.red)
+                            .accessibilityIdentifier("create_group_error_text")
                     } else {
                         Text("Wybierz nazwę, którą rozpozna cała ekipa.")
                             .font(.system(size: 12))
@@ -68,6 +70,7 @@ struct CreateGroupView: View {
                             }
                         }
                     }
+                    .accessibilityIdentifier("create_group_submit_button")
                 }
                 
                 VStack(alignment: .leading, spacing: 12) {
@@ -95,6 +98,7 @@ struct CreateGroupView: View {
                             Text(generatedLink)
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundColor(CatchMeTheme.textPrimary)
+                                .accessibilityIdentifier("create_group_invite_link")
                             
                             Spacer()
                             
@@ -109,6 +113,7 @@ struct CreateGroupView: View {
                                     .background(CatchMeTheme.softGreen)
                                     .cornerRadius(10)
                             }
+                            .accessibilityIdentifier("create_group_copy_link_button")
                         }
                         
                         Text("Tak będzie wyglądać Twoje zaproszenie. Po utworzeniu grupy skopiuj link i wyślij go znajomym.")

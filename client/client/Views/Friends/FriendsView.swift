@@ -49,6 +49,7 @@ struct FriendsView: View {
                 }
                 
                 CatchMeSearchBar(placeholder: "Szukaj znajomego", text: $searchText)
+                    .accessibilityIdentifier("friends_search_field")
                 
                 if isLoading {
                     HStack {
@@ -263,11 +264,13 @@ struct AddFriendSheet: View {
             
             CatchMeTextField(placeholder: "Adres e-mail znajomego", text: $email)
                 .keyboardType(.emailAddress)
+                .accessibilityIdentifier("add_friend_email_field")
             
             if let statusMessage {
                 Text(statusMessage)
                     .font(.system(size: 13))
                     .foregroundColor(isError ? .red : CatchMeTheme.primaryGreen)
+                    .accessibilityIdentifier("add_friend_status_text")
             }
             
             if isSending {
@@ -281,6 +284,7 @@ struct AddFriendSheet: View {
                 PrimaryButton(title: "Wyślij zaproszenie") {
                     Task { await sendRequest() }
                 }
+                .accessibilityIdentifier("add_friend_submit_button")
             }
             
             Spacer()

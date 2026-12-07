@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const { Pool } = require('pg');
 
 const pool = new Pool({
@@ -9,8 +9,11 @@ const pool = new Pool({
   port: process.env.DB_PORT || 5432,
 });
 
-pool.query('SELECT NOW()')
-  .then(() => console.log('Sukces: Połączono z bazą PostgreSQL.'))
-  .catch((err) => console.error('Błąd połączenia z bazą PostgreSQL:', err.stack));
+if (process.env.NODE_ENV !== 'test') {
+  pool.query('SELECT NOW()')
+    .then(() => console.log('Sukces: Połączono z bazą PostgreSQL.'))
+    .catch((err) => console.error('Błąd połączenia z bazą PostgreSQL:', err.stack));
+}
 
 module.exports = pool;
+

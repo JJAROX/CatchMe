@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const express = require('express');
 const cors = require('cors');
 
@@ -26,8 +26,6 @@ app.post('/api/groups', authMiddleware, groupsController.createGroup);
 
 app.get('/api/meetings', authMiddleware, meetingsController.getAllMeetings);
 app.post('/api/meetings', authMiddleware, meetingsController.createMeetingVote);
-app.get('/api/meetings', authMiddleware, meetingsController.getAllMeetings);
-app.post('/api/meetings', authMiddleware, meetingsController.createMeetingVote);
 app.post('/api/meetings/match-slots', authMiddleware, meetingsController.matchSlots);
 app.post('/api/meetings/:id/vote', authMiddleware, meetingsController.voteForMeeting);
 
@@ -38,5 +36,18 @@ app.post('/api/auth/change-password', authMiddleware, authController.changePassw
 app.get('/api/friends', authMiddleware, friendsController.getFriends);
 app.post('/api/friends/request', authMiddleware, friendsController.sendFriendRequest);
 app.patch('/api/friends/:id', authMiddleware, friendsController.respondToFriendRequest);
+
+// Obsługa niepoprawnego JSON-a w body
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Nieprawidłowy format JSON w treści żądania.' });
+  }
+  return next(err);
+});
+
+// Obsługa nieistniejących endpointów (404)
+app.use((req, res) => {
+  res.status(404).json({ error: `Endpoint ${req.method} ${req.originalUrl} nie istnieje.` });
+});
 
 module.exports = app;

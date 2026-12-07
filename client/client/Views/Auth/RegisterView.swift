@@ -95,6 +95,7 @@ struct RegisterView: View {
                 }
                 .fontWeight(.semibold)
                 .foregroundColor(CatchMeTheme.primaryGreen)
+                .accessibilityIdentifier("back_to_login_button")
             }
             .font(.system(size: 14))
             .padding(.bottom, 24)

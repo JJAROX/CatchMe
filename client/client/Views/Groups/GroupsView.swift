@@ -26,6 +26,7 @@ struct GroupsView: View {
                     }
                     
                     CatchMeSearchBar(placeholder: "Szukaj grupy", text: $searchText)
+                        .accessibilityIdentifier("groups_search_field")
                     
                     if appData.isLoading {
                         HStack {
@@ -69,6 +70,7 @@ struct GroupsView: View {
                                         GroupListCard(group: group)
                                     }
                                     .buttonStyle(.plain)
+                                    .accessibilityIdentifier("group_row_\(group.id)")
                                 }
                             }
                         }
@@ -85,6 +87,7 @@ struct GroupsView: View {
                             .background(CatchMeTheme.softGreen)
                             .cornerRadius(12)
                     }
+                    .accessibilityIdentifier("groups_create_button")
                     .padding(.top, 4)
                 }
                 .padding(.horizontal, 20)

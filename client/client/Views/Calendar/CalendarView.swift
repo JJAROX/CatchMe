@@ -46,6 +46,7 @@ struct CalendarView: View {
                                 .background(CatchMeTheme.softGreen)
                                 .cornerRadius(10)
                         }
+                        .accessibilityIdentifier("calendar_add_meeting_button")
                     }
                     
                     // Karta kalendarza miesięcznego

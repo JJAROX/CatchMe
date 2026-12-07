@@ -18,6 +18,7 @@ struct AddDyspoView: View {
                     Picker("Strefa", selection: $selectedZone) {
                         ForEach(zones, id: \.self) { Text($0) }
                     }
+                    .accessibilityIdentifier("dyspo_zone_picker")
                 }
                 
                 Section(header: Text("Co robimy?")) {
@@ -25,13 +26,16 @@ struct AddDyspoView: View {
                         ForEach(intents, id: \.self) { Text($0) }
                     }
                     .pickerStyle(.segmented)
+                    .accessibilityIdentifier("dyspo_intent_picker")
                 }
                 
                 Section(header: Text("Jak długo masz okienko?")) {
                     VStack {
                         Slider(value: $duration, in: 15...180, step: 15)
+                            .accessibilityIdentifier("dyspo_duration_slider")
                         Text("\(Int(duration)) minut")
                             .bold()
+                            .accessibilityIdentifier("dyspo_duration_label")
                     }
                 }
                 
@@ -44,6 +48,7 @@ struct AddDyspoView: View {
                         .bold()
                         .foregroundColor(.white)
                 }
+                .accessibilityIdentifier("add_dyspo_submit_button")
                 .listRowBackground(Color.blue)
             }
             .navigationTitle("Nowe Dyspo")
@@ -51,6 +56,7 @@ struct AddDyspoView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Anuluj") { dismiss() }
+                        .accessibilityIdentifier("add_dyspo_cancel_button")
                 }
             }
         }

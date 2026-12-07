@@ -51,6 +51,7 @@ struct LoginView: View {
                     }
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(CatchMeTheme.primaryGreen)
+                    .accessibilityIdentifier("forgot_password_button")
                 }
                 .padding(.top, -4)
                 

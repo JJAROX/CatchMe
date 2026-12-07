@@ -9,6 +9,7 @@ struct CatchMeTopHeader: View {
             Text("CatchMe")
                 .font(.system(size: 18, weight: .medium))
                 .foregroundColor(CatchMeTheme.primaryGreen)
+                .accessibilityIdentifier("top_header_logo")
             
             Spacer()
             
@@ -18,6 +19,7 @@ struct CatchMeTopHeader: View {
                 .frame(width: 34, height: 34)
                 .background(CatchMeTheme.softGreen)
                 .clipShape(Circle())
+                .accessibilityIdentifier("top_header_avatar")
         }
     }
 }
@@ -92,6 +94,16 @@ enum AppTab: Int, CaseIterable {
         case .settings: return "gearshape"
         }
     }
+    
+    var accessibilityId: String {
+        switch self {
+        case .groups: return "tab_groups"
+        case .calendar: return "tab_calendar"
+        case .home: return "tab_home"
+        case .friends: return "tab_friends"
+        case .settings: return "tab_settings"
+        }
+    }
 }
 
 struct CatchMeTabBar: View {
@@ -122,6 +134,7 @@ struct CatchMeTabBar: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
+                    .accessibilityIdentifier(tab.accessibilityId)
                 }
             }
             .padding(.top, 10)
@@ -177,6 +190,7 @@ struct CatchMeBackHeader: View {
                     )
                     .cornerRadius(10)
             }
+            .accessibilityIdentifier("back_button")
             
             Text(title)
                 .font(.system(size: 17, weight: .semibold))
@@ -237,6 +251,7 @@ struct ErrorStateCard: View {
                 .font(.system(size: 13))
                 .foregroundColor(CatchMeTheme.textPrimary)
                 .multilineTextAlignment(.center)
+                .accessibilityIdentifier("error_state_message")
             
             Button("Spróbuj ponownie", action: onRetry)
                 .font(.system(size: 13, weight: .semibold))
@@ -245,6 +260,7 @@ struct ErrorStateCard: View {
                 .padding(.vertical, 8)
                 .background(CatchMeTheme.primaryGreen)
                 .cornerRadius(10)
+                .accessibilityIdentifier("retry_connection_button")
         }
         .padding(20)
         .frame(maxWidth: .infinity)
@@ -254,5 +270,7 @@ struct ErrorStateCard: View {
                 .stroke(Color.red.opacity(0.25), lineWidth: 1)
         )
         .cornerRadius(16)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("error_state_card")
     }
 }
