@@ -6,11 +6,27 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		5E22ED1830C75A50004AC4AB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6E30477C30991132006305DF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6E30478330991132006305DF;
+			remoteInfo = client;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		5E22ED1430C75A4F004AC4AB /* clientUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = clientUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6E30478430991132006305DF /* client.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = client.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		5E22ED1530C75A50004AC4AB /* clientUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = clientUITests;
+			sourceTree = "<group>";
+		};
 		6E30478630991132006305DF /* client */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = client;
@@ -19,6 +35,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		5E22ED1130C75A4F004AC4AB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6E30478130991132006305DF /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				6E30478630991132006305DF /* client */,
+				5E22ED1530C75A50004AC4AB /* clientUITests */,
 				6E30478530991132006305DF /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				6E30478430991132006305DF /* client.app */,
+				5E22ED1430C75A4F004AC4AB /* clientUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,6 +73,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		5E22ED1330C75A4F004AC4AB /* clientUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5E22ED1C30C75A50004AC4AB /* Build configuration list for PBXNativeTarget "clientUITests" */;
+			buildPhases = (
+				5E22ED1030C75A4F004AC4AB /* Sources */,
+				5E22ED1130C75A4F004AC4AB /* Frameworks */,
+				5E22ED1230C75A4F004AC4AB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5E22ED1930C75A50004AC4AB /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5E22ED1530C75A50004AC4AB /* clientUITests */,
+			);
+			name = clientUITests;
+			packageProductDependencies = (
+			);
+			productName = clientUITests;
+			productReference = 5E22ED1430C75A4F004AC4AB /* clientUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		6E30478330991132006305DF /* client */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6E30478F30991132006305DF /* Build configuration list for PBXNativeTarget "client" */;
@@ -77,9 +125,13 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1640;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 1640;
 				TargetAttributes = {
+					5E22ED1330C75A4F004AC4AB = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 6E30478330991132006305DF;
+					};
 					6E30478330991132006305DF = {
 						CreatedOnToolsVersion = 16.4;
 					};
@@ -100,11 +152,19 @@
 			projectRoot = "";
 			targets = (
 				6E30478330991132006305DF /* client */,
+				5E22ED1330C75A4F004AC4AB /* clientUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		5E22ED1230C75A4F004AC4AB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6E30478230991132006305DF /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -115,6 +175,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		5E22ED1030C75A4F004AC4AB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6E30478030991132006305DF /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -124,7 +191,55 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		5E22ED1930C75A50004AC4AB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6E30478330991132006305DF /* client */;
+			targetProxy = 5E22ED1830C75A50004AC4AB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		5E22ED1A30C75A50004AC4AB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.catchme.clientUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = client;
+			};
+			name = Debug;
+		};
+		5E22ED1B30C75A50004AC4AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.catchme.clientUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = client;
+			};
+			name = Release;
+		};
 		6E30478D30991132006305DF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -305,6 +420,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		5E22ED1C30C75A50004AC4AB /* Build configuration list for PBXNativeTarget "clientUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E22ED1A30C75A50004AC4AB /* Debug */,
+				5E22ED1B30C75A50004AC4AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		6E30477F30991132006305DF /* Build configuration list for PBXProject "client" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
