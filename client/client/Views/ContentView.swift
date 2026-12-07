@@ -1,43 +1,29 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var viewModel = DashboardViewModel()
-    @State private var showingAddSheet = false
+    @StateObject private var authVM = AuthViewModel()
     
     var body: some View {
-        NavigationView {
-            List {
-                Section(header: Text("Aktywne okienka znajomych")) {
-                    if viewModel.activeDyspos.isEmpty {
-                        Text("Brak aktywnych dyspo w okolicy.")
-                            .foregroundColor(.gray)
-                    } else {
-                        ForEach(viewModel.activeDyspos) { dyspo in
-                            DyspoRow(dyspo: dyspo)
-                        }
-                    }
+        Group {
+            if authVM.isCheckingSession {
+                VStack(spacing: 14) {
+                    Text("CatchMe")
+                        .font(.system(size: 28, weight: .semibold))
+                        .foregroundColor(CatchMeTheme.primaryGreen)
+                    ProgressView()
+                        .tint(CatchMeTheme.primaryGreen)
                 }
-            }
-            .navigationTitle("CatchMe 📍")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        showingAddSheet = true
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title2)
-                    }
-                }
-            }
-            .sheet(isPresented: $showingAddSheet) {
-                AddDyspoView(viewModel: viewModel)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(CatchMeTheme.background.ignoresSafeArea())
+            } else if authVM.isAuthenticated {
+                MainTabView(onLogout: { authVM.logout() })
+            } else {
+                LoginView()
             }
         }
-    }
-}
-
-struct ContentView_Previews: PreviewProvider {
-    static var previews: some View {
-        ContentView()
+        .environmentObject(authVM)
+        .task {
+            await authVM.restoreSession()
+        }
     }
 }
