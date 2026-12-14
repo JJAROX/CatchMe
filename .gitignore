@@ -21,3 +21,6 @@ DerivedData/
 .swiftpm/
 # Zmienne środowiskowe
 .env
+
+# Logi backendu
+backend/logs/
