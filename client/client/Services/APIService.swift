@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 
 enum APIError: LocalizedError {
     case invalidURL
@@ -14,6 +15,28 @@ enum APIError: LocalizedError {
         case .decodingError:
             return "Błąd odczytu danych z serwera."
         }
+    }
+}
+
+struct CreateMeetingRequest: Encodable {
+    let dayLabel: String
+    let monthLabel: String
+    let slotTitle: String
+    let groupName: String
+    let locationChoice: String
+    let placeName: String
+    let address: String
+    let latitude: Double
+    let longitude: Double
+    
+    enum CodingKeys: String, CodingKey {
+        case address, latitude, longitude
+        case dayLabel = "day_label"
+        case monthLabel = "month_label"
+        case slotTitle = "slot_title"
+        case groupName = "group_name"
+        case locationChoice = "location_choice"
+        case placeName = "place_name"
     }
 }
 
@@ -57,6 +80,14 @@ final class APIService {
         try await getRequest(endpoint: "/auth/me", requiresAuth: true)
     }
     
+    func changePassword(currentPassword: String, newPassword: String) async throws -> MessageResponse {
+        let body = [
+            "current_password": currentPassword,
+            "new_password": newPassword
+        ]
+        return try await postRequest(endpoint: "/auth/change-password", body: body, requiresAuth: true)
+    }
+    
     // MARK: - Grupy i spotkania
     func fetchGroups() async throws -> [GroupModel] {
         try await getRequest(endpoint: "/groups", requiresAuth: true)
@@ -72,98 +103,75 @@ final class APIService {
     }
     
     func createMeetingVote(
-            dayLabel: String,
-            monthLabel: String,
-            slotTitle: String,
-            groupName: String,
-            locationChoice: String,
-            placeName: String,
-            address: String,
-            latitude: Double,
-            longitude: Double
-        ) async throws -> MeetingModel {
-            let body = CreateMeetingRequest(
-                dayLabel: dayLabel,
-                monthLabel: monthLabel,
-                slotTitle: slotTitle,
-                groupName: groupName,
-                locationChoice: locationChoice,
-                placeName: placeName,
-                address: address,
-                latitude: latitude,
-                longitude: longitude
-            )
-            return try await postRequest(endpoint: "/meetings", body: body, requiresAuth: true)
+        dayLabel: String,
+        monthLabel: String,
+        slotTitle: String,
+        groupName: String,
+        locationChoice: String,
+        placeName: String,
+        address: String,
+        latitude: Double,
+        longitude: Double
+    ) async throws -> MeetingModel {
+        let body = CreateMeetingRequest(
+            dayLabel: dayLabel,
+            monthLabel: monthLabel,
+            slotTitle: slotTitle,
+            groupName: groupName,
+            locationChoice: locationChoice,
+            placeName: placeName,
+            address: address,
+            latitude: latitude,
+            longitude: longitude
+        )
+        return try await postRequest(endpoint: "/meetings", body: body, requiresAuth: true)
     }
     
     func matchSlots(groupName: String, rangeType: String) async throws -> MatchSlotsResponse {
-            let body = [
-                "group_name": groupName,
-                "range_type": rangeType
-            ]
-            return try await postRequest(endpoint: "/meetings/match-slots", body: body, requiresAuth: true)
+        let body = [
+            "group_name": groupName,
+            "range_type": rangeType
+        ]
+        return try await postRequest(endpoint: "/meetings/match-slots", body: body, requiresAuth: true)
     }
-        
+    
     func voteForMeeting(meetingId: Int) async throws -> VoteCountResponse {
-            let emptyBody: [String: String] = [:]
-            return try await postRequest(endpoint: "/meetings/\(meetingId)/vote", body: emptyBody, requiresAuth: true)
+        let emptyBody: [String: String] = [:]
+        return try await postRequest(endpoint: "/meetings/\(meetingId)/vote", body: emptyBody, requiresAuth: true)
     }
     
-    // MARK: - Zmiana hasła
-    func changePassword(currentPassword: String, newPassword: String) async throws -> MessageResponse {
-            let body = [
-                "current_password": currentPassword,
-                "new_password": newPassword
-            ]
-            return try await postRequest(endpoint: "/auth/change-password", body: body, requiresAuth: true)
-    }
-        
-        // MARK: - Znajomi
+    // MARK: - Znajomi
     func fetchFriends() async throws -> FriendsResponse {
-            try await getRequest(endpoint: "/friends", requiresAuth: true)
+        try await getRequest(endpoint: "/friends", requiresAuth: true)
     }
-        
-    func sendFriendRequest(email: String) async throws -> MessageResponse {
-            try await postRequest(endpoint: "/friends/request", body: ["email": email], requiresAuth: true)
-    }
-        
-    func respondToFriendRequest(id: String, action: String) async throws -> MessageResponse {
-            try await patchRequest(endpoint: "/friends/\(id)", body: ["action": action], requiresAuth: true)
-    }
-        
-        private func patchRequest<T: Decodable, U: Encodable>(endpoint: String, body: U, requiresAuth: Bool) async throws -> T {
-            guard let url = URL(string: baseURL + endpoint) else { throw APIError.invalidURL }
-            var request = URLRequest(url: url)
-            request.httpMethod = "PATCH"
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            
-            if requiresAuth, let token = authToken {
-                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            }
-            
-            request.httpBody = try JSONEncoder().encode(body)
-            let (data, response) = try await URLSession.shared.data(for: request)
-            return try handleResponse(data: data, response: response)
-        }
     
-    // MARK: - Metody pomocnicze
+    func sendFriendRequest(email: String) async throws -> MessageResponse {
+        try await postRequest(endpoint: "/friends/request", body: ["email": email], requiresAuth: true)
+    }
+    
+    func respondToFriendRequest(id: String, action: String) async throws -> MessageResponse {
+        try await patchRequest(endpoint: "/friends/\(id)", body: ["action": action], requiresAuth: true)
+    }
+    
+    // MARK: - Metody pomocnicze (Retry + Exponential Backoff + OSLog)
     private func getRequest<T: Decodable>(endpoint: String, requiresAuth: Bool) async throws -> T {
         guard let url = URL(string: baseURL + endpoint) else { throw APIError.invalidURL }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+        request.timeoutInterval = 8
         
         if requiresAuth, let token = authToken {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
         
-        let (data, response) = try await URLSession.shared.data(for: request)
-        return try handleResponse(data: data, response: response)
+        return try await performRequest(request, endpoint: endpoint, allowRetry: true)
     }
     
     private func postRequest<T: Decodable, U: Encodable>(endpoint: String, body: U, requiresAuth: Bool) async throws -> T {
         guard let url = URL(string: baseURL + endpoint) else { throw APIError.invalidURL }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        request.timeoutInterval = 10
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
         if requiresAuth, let token = authToken {
@@ -171,8 +179,78 @@ final class APIService {
         }
         
         request.httpBody = try JSONEncoder().encode(body)
-        let (data, response) = try await URLSession.shared.data(for: request)
-        return try handleResponse(data: data, response: response)
+        return try await performRequest(request, endpoint: endpoint, allowRetry: false)
+    }
+    
+    private func patchRequest<T: Decodable, U: Encodable>(endpoint: String, body: U, requiresAuth: Bool) async throws -> T {
+        guard let url = URL(string: baseURL + endpoint) else { throw APIError.invalidURL }
+        var request = URLRequest(url: url)
+        request.httpMethod = "PATCH"
+        request.timeoutInterval = 10
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        
+        if requiresAuth, let token = authToken {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        
+        request.httpBody = try JSONEncoder().encode(body)
+        return try await performRequest(request, endpoint: endpoint, allowRetry: false)
+    }
+    
+    private func performRequest<T: Decodable>(
+        _ request: URLRequest,
+        endpoint: String,
+        allowRetry: Bool,
+        maxRetries: Int = 3
+    ) async throws -> T {
+        let method = request.httpMethod ?? "GET"
+        let attempts = allowRetry ? maxRetries : 1
+        var lastError: Error = APIError.serverError("Nieznany błąd sieci.")
+        
+        for attempt in 1...attempts {
+            do {
+                let (data, response) = try await URLSession.shared.data(for: request)
+                
+                if let http = response as? HTTPURLResponse {
+                    let reqId = http.value(forHTTPHeaderField: "X-Request-Id") ?? "-"
+                    AppLogger.network.info("\(method, privacy: .public) \(endpoint, privacy: .public) -> HTTP \(http.statusCode) [reqId: \(reqId, privacy: .public)]")
+                    
+                    if allowRetry && [502, 503, 504].contains(http.statusCode) && attempt < attempts {
+                        let delay = 0.4 * Double(1 << (attempt - 1))
+                        AppLogger.network.warning("Przejściowy błąd HTTP \(http.statusCode) na \(endpoint, privacy: .public) — ponawiam próbę \(attempt + 1)/\(attempts) za \(delay, format: .fixed(precision: 1))s")
+                        try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                        continue
+                    }
+                }
+                
+                return try handleResponse(data: data, response: response)
+            } catch {
+                lastError = error
+                let isRetryableNetworkError = isTransientNetworkError(error)
+                
+                if allowRetry && isRetryableNetworkError && attempt < attempts {
+                    let delay = 0.4 * Double(1 << (attempt - 1))
+                    AppLogger.network.warning("Błąd sieci dla \(method, privacy: .public) \(endpoint, privacy: .public): \(error.localizedDescription, privacy: .public). Próba \(attempt + 1)/\(attempts) za \(delay, format: .fixed(precision: 1))s")
+                    try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                    continue
+                }
+                
+                AppLogger.network.error("Żądanie nie powiodło się (\(method, privacy: .public) \(endpoint, privacy: .public)): \(error.localizedDescription, privacy: .public)")
+                throw error
+            }
+        }
+        
+        throw lastError
+    }
+    
+    private func isTransientNetworkError(_ error: Error) -> Bool {
+        guard let urlError = error as? URLError else { return false }
+        switch urlError.code {
+        case .timedOut, .cannotConnectToHost, .networkConnectionLost, .notConnectedToInternet, .cannotFindHost:
+            return true
+        default:
+            return false
+        }
     }
     
     private func handleResponse<T: Decodable>(data: Data, response: URLResponse) throws -> T {
@@ -191,29 +269,8 @@ final class APIService {
         do {
             return try JSONDecoder().decode(T.self, from: data)
         } catch {
+            AppLogger.network.error("Błąd dekodowania JSON dla typu \(String(describing: T.self), privacy: .public): \(error.localizedDescription, privacy: .public)")
             throw APIError.decodingError
         }
-    }
-}
-
-struct CreateMeetingRequest: Encodable {
-    let dayLabel: String
-    let monthLabel: String
-    let slotTitle: String
-    let groupName: String
-    let locationChoice: String
-    let placeName: String
-    let address: String
-    let latitude: Double
-    let longitude: Double
-    
-    enum CodingKeys: String, CodingKey {
-        case address, latitude, longitude
-        case dayLabel = "day_label"
-        case monthLabel = "month_label"
-        case slotTitle = "slot_title"
-        case groupName = "group_name"
-        case locationChoice = "location_choice"
-        case placeName = "place_name"
     }
 }

@@ -9,23 +9,39 @@ final class AppDataViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var isSubmitting = false
     @Published var errorMessage: String?
+    @Published var isOfflineMode = false
+    @Published var lastSyncDate: Date?
     
     func loadAll() async {
-        isLoading = true
-        errorMessage = nil
-        
-        do {
-            async let fetchedGroups = APIService.shared.fetchGroups()
-            async let fetchedMeetings = APIService.shared.fetchMeetings()
+            isLoading = true
+            errorMessage = nil
+            defer { isLoading = false }
             
-            let (groupsResult, meetingsResult) = try await (fetchedGroups, fetchedMeetings)
-            self.groups = groupsResult
-            self.meetings = meetingsResult
-        } catch {
-            self.errorMessage = "Nie udało się połączyć z serwerem. Upewnij się, że backend działa."
-        }
-        
-        isLoading = false
+            do {
+                async let fetchedGroups = APIService.shared.fetchGroups()
+                async let fetchedMeetings = APIService.shared.fetchMeetings()
+                
+                let (loadedGroups, loadedMeetings) = try await (fetchedGroups, fetchedMeetings)
+                self.groups = loadedGroups
+                self.meetings = loadedMeetings
+                self.isOfflineMode = false
+                self.lastSyncDate = Date()
+                
+                OfflineCacheManager.shared.save(groups: loadedGroups, meetings: loadedMeetings)
+            } catch {
+                // Error Recovery: próba odtworzenia ostatnich danych z lokalnego cache'u
+                if let cached = OfflineCacheManager.shared.load() {
+                    self.groups = cached.groups
+                    self.meetings = cached.meetings
+                    self.lastSyncDate = cached.savedAt
+                    self.isOfflineMode = true
+                    self.errorMessage = nil
+                    AppLogger.cache.warning("Przełączono aplikację w tryb offline (odtworzono dane z pamięci podręcznej).")
+                } else {
+                    self.isOfflineMode = false
+                    self.errorMessage = error.localizedDescription
+                }
+            }
     }
     
     func createGroup(name: String) async -> GroupModel? {

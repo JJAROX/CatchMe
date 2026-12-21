@@ -21,6 +21,16 @@
 		6E30478430991132006305DF /* client.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = client.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		6EF0B95D30D93BCD00BB8B3F /* Exceptions for "client" folder in "client" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 6E30478330991132006305DF /* client */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5E22ED1530C75A50004AC4AB /* clientUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -29,6 +39,9 @@
 		};
 		6E30478630991132006305DF /* client */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6EF0B95D30D93BCD00BB8B3F /* Exceptions for "client" folder in "client" target */,
+			);
 			path = client;
 			sourceTree = "<group>";
 		};
@@ -371,6 +384,7 @@
 				DEVELOPMENT_TEAM = 3NWY9YFVCA;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = client/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -399,6 +413,7 @@
 				DEVELOPMENT_TEAM = 3NWY9YFVCA;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = client/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

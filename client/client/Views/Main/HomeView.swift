@@ -10,6 +10,11 @@ struct HomeView: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 24) {
                 CatchMeTopHeader()
+                if appData.isOfflineMode {
+                    OfflineBannerView(lastSyncDate: appData.lastSyncDate) {
+                        Task { await appData.loadAll() }
+                    }
+                }
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Cześć \(authVM.currentUser?.firstName ?? "Użytkowniku")")
