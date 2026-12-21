@@ -105,11 +105,13 @@ app.post('/api/auth/change-password', authMiddleware, authController.changePassw
 // Zasoby chronione tokenem JWT
 app.get('/api/groups', authMiddleware, groupsController.getAllGroups);
 app.post('/api/groups', authMiddleware, groupsController.createGroup);
+app.post('/api/groups/join', authMiddleware, groupsController.joinGroup);
 
 app.get('/api/meetings', authMiddleware, meetingsController.getAllMeetings);
 app.post('/api/meetings', authMiddleware, meetingsController.createMeetingVote);
 app.post('/api/meetings/match-slots', authMiddleware, meetingsController.matchSlots);
 app.post('/api/meetings/:id/vote', authMiddleware, meetingsController.voteForMeeting);
+app.delete('/api/meetings/:id', authMiddleware, meetingsController.deleteMeeting);
 
 // Znajomi
 app.get('/api/friends', authMiddleware, friendsController.getFriends);

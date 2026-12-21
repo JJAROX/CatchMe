@@ -7,6 +7,7 @@ struct MeetingMapSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var currentVotes: Int?
     @State private var didVote = false
+    @State private var showDeleteAlert = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -14,6 +15,22 @@ struct MeetingMapSheet: View {
                 Text(meeting.title)
                     .font(.system(size: 20, weight: .bold))
                     .foregroundColor(CatchMeTheme.textPrimary)
+                Button(role: .destructive) {
+                    showDeleteAlert = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "trash")
+                        Text("Usuń spotkanie")
+                    }
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.red)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 46)
+                    .background(Color.red.opacity(0.08))
+                    .cornerRadius(12)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("delete_meeting_button")
                 Spacer()
                 Button {
                     dismiss()
@@ -94,5 +111,18 @@ struct MeetingMapSheet: View {
         }
         .padding(20)
         .background(CatchMeTheme.background)
+        .alert("Usunąć spotkanie?", isPresented: $showDeleteAlert) {
+            Button("Anuluj", role: .cancel) {}
+            Button("Usuń", role: .destructive) {
+                Task {
+                    let deleted = await appData.deleteMeeting(id: meeting.id)
+                    if deleted {
+                        dismiss()
+                    }
+                }
+            }
+        } message: {
+            Text("Spotkanie „\(meeting.title)” zostanie trwale usunięte z listy grupy.")
+        }
     }
 }

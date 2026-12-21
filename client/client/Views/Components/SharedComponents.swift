@@ -6,10 +6,11 @@ struct CatchMeTopHeader: View {
     
     var body: some View {
         HStack {
-            Text("CatchMe")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundColor(CatchMeTheme.primaryGreen)
-                .accessibilityIdentifier("top_header_logo")
+            Image("CatchMeLogo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 32)
+                            .accessibilityLabel("CatchMe")
             
             Spacer()
             

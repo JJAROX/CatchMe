@@ -3,6 +3,7 @@ import SwiftUI
 struct GroupsView: View {
     @EnvironmentObject var appData: AppDataViewModel
     @State private var searchText = ""
+    @State private var showJoinGroupSheet = false
     
     var filteredGroups: [GroupModel] {
         if searchText.isEmpty { return appData.groups }
@@ -91,6 +92,26 @@ struct GroupsView: View {
                             .frame(height: 50)
                             .background(CatchMeTheme.softGreen)
                             .cornerRadius(12)
+                        Button {
+                            showJoinGroupSheet = true
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "link.badge.plus")
+                                Text("Dołącz do grupy kodem")
+                            }
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(CatchMeTheme.primaryGreen)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 50)
+                            .background(Color.white)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14)
+                                    .stroke(CatchMeTheme.softGreenBorder, lineWidth: 1.5)
+                            )
+                            .cornerRadius(14)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("join_group_button")
                     }
                     .accessibilityIdentifier("groups_create_button")
                     .padding(.top, 4)
@@ -99,13 +120,21 @@ struct GroupsView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 24)
             }
+            .sheet(isPresented: $showJoinGroupSheet) {
+                JoinGroupSheet()
+                    .environmentObject(appData)
+                    .presentationDetents([.medium])
+                    .presentationDragIndicator(.visible)
+            }
             .refreshable {
                 await appData.loadAll()
             }
             .background(CatchMeTheme.background)
             .toolbar(.hidden, for: .navigationBar)
+            
         }
     }
+    
 }
 
 struct GroupListCard: View {
@@ -149,5 +178,61 @@ struct GroupListCard: View {
                 .stroke(CatchMeTheme.borderGray, lineWidth: 1)
         )
         .cornerRadius(16)
+    }
+}
+
+struct JoinGroupSheet: View {
+    @EnvironmentObject var appData: AppDataViewModel
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var inviteCode = ""
+    @State private var localError: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("Dołącz do grupy")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundColor(CatchMeTheme.textPrimary)
+
+            Text("Wklej link zaproszenia (np. catchme.app/join/a1b2c3) lub sam kod z końca linku.")
+                .font(.system(size: 14))
+                .foregroundColor(CatchMeTheme.textSecondary)
+
+            CatchMeTextField(placeholder: "Kod lub link zaproszenia", text: $inviteCode)
+                .accessibilityIdentifier("join_group_code_field")
+
+            if let localError {
+                Text(localError)
+                    .font(.system(size: 13))
+                    .foregroundColor(.red)
+            }
+
+            if appData.isSubmitting {
+                HStack {
+                    Spacer()
+                    ProgressView("Dołączanie...")
+                        .tint(CatchMeTheme.primaryGreen)
+                    Spacer()
+                }
+                .frame(height: 52)
+            } else {
+                PrimaryButton(title: "Dołącz") {
+                    Task {
+                        localError = nil
+                        let success = await appData.joinGroup(inviteCode: inviteCode)
+                        if success {
+                            dismiss()
+                        } else {
+                            localError = appData.errorMessage ?? "Nie udało się dołączyć do grupy."
+                        }
+                    }
+                }
+                .accessibilityIdentifier("join_group_submit_button")
+            }
+
+            Spacer()
+        }
+        .padding(24)
+        .background(CatchMeTheme.background)
     }
 }

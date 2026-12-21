@@ -231,7 +231,27 @@ struct LocationVoteView: View {
                             if hasVoted {
                                 dismiss()
                             } else if let chosen = selectedPlace {
-                                let dayPart = dateShort.components(separatedBy: " ").first ?? "23"
+                                let parts = dateShort.split(separator: " ").map(String.init)
+                                let dayPart = parts.first ?? "25"
+                                let monthPart = (parts.count > 1 ? parts[1] : "GRU").uppercased()
+                                Task {
+                                    let success = await appData.submitLocationVote(
+                                        dayLabel: dayPart,
+                                        monthLabel: monthPart,
+                                        slotTitle: slotTitle,
+                                        groupName: groupName,
+                                        locationChoice: chosen.category,
+                                        placeName: chosen.name,
+                                        address: chosen.address,
+                                        latitude: chosen.latitude,
+                                        longitude: chosen.longitude
+                                    )
+                                    if success {
+                                        hasVoted = true
+                                    } else {
+                                        voteError = appData.errorMessage ?? "Nie udało się zapisać lokalizacji."
+                                    }
+                                }
                                 Task {
                                     let success = await appData.submitLocationVote(
                                         dayLabel: dayPart,

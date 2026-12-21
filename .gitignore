@@ -24,3 +24,6 @@ DerivedData/
 # Logi
 backend/logs/backend/.env
 backend/logs/
+backend/.env
+backend/node_modules/
+**/xcuserdata/
