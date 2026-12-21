@@ -92,29 +92,30 @@ struct GroupsView: View {
                             .frame(height: 50)
                             .background(CatchMeTheme.softGreen)
                             .cornerRadius(12)
-                        Button {
-                            showJoinGroupSheet = true
-                        } label: {
-                            HStack(spacing: 8) {
-                                Image(systemName: "link.badge.plus")
-                                Text("Dołącz do grupy kodem")
-                            }
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundColor(CatchMeTheme.primaryGreen)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 50)
-                            .background(Color.white)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14)
-                                    .stroke(CatchMeTheme.softGreenBorder, lineWidth: 1.5)
-                            )
-                            .cornerRadius(14)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("join_group_button")
                     }
                     .accessibilityIdentifier("groups_create_button")
                     .padding(.top, 4)
+
+                    Button {
+                        showJoinGroupSheet = true
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "link.badge.plus")
+                            Text("Dołącz do grupy kodem")
+                        }
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(CatchMeTheme.primaryGreen)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(Color.white)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14)
+                                .stroke(CatchMeTheme.softGreenBorder, lineWidth: 1.5)
+                        )
+                        .cornerRadius(14)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("join_group_button")
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 12)

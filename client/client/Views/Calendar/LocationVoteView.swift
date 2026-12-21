@@ -252,24 +252,6 @@ struct LocationVoteView: View {
                                         voteError = appData.errorMessage ?? "Nie udało się zapisać lokalizacji."
                                     }
                                 }
-                                Task {
-                                    let success = await appData.submitLocationVote(
-                                        dayLabel: dayPart,
-                                        monthLabel: "PAŹ",
-                                        slotTitle: slotTitle,
-                                        groupName: groupName,
-                                        locationChoice: chosen.category,
-                                        placeName: chosen.name,
-                                        address: chosen.address,
-                                        latitude: chosen.latitude,
-                                        longitude: chosen.longitude
-                                    )
-                                    if success {
-                                        hasVoted = true
-                                    } else {
-                                        voteError = appData.errorMessage ?? "Nie udało się zapisać lokalizacji."
-                                    }
-                                }
                             }
                         }
                         .accessibilityIdentifier("location_vote_submit_button")

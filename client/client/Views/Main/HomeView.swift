@@ -115,6 +115,7 @@ struct HomeView: View {
         .background(CatchMeTheme.background)
         .sheet(item: $selectedMeeting) { meeting in
             MeetingMapSheet(meeting: meeting)
+                .environmentObject(appData)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
