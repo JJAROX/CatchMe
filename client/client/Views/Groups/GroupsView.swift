@@ -14,6 +14,11 @@ struct GroupsView: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 20) {
                     CatchMeTopHeader()
+                    if appData.isOfflineMode {
+                        OfflineBannerView(lastSyncDate: appData.lastSyncDate) {
+                            Task { await appData.loadAll() }
+                        }
+                    }
                     
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Grupy")

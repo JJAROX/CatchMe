@@ -71,10 +71,12 @@ struct UserModel: Identifiable, Codable {
     let id: String
     let fullName: String
     let email: String
+    let oauthProvider: String?
     
     enum CodingKeys: String, CodingKey {
         case id, email
         case fullName = "full_name"
+        case oauthProvider = "oauth_provider"
     }
     
     var firstName: String {

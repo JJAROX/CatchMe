@@ -88,7 +88,7 @@ exports.login = async (req, res) => {
 exports.getMe = async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT id, full_name, email FROM users WHERE id = $1',
+      'SELECT id, full_name, email, oauth_provider FROM users WHERE id = $1',
       [req.user.userId]
     );
 

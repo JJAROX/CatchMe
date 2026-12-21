@@ -99,9 +99,28 @@ final class AuthViewModel: ObservableObject {
     }
     
     func logout() {
-        APIService.shared.authToken = nil
-        currentUser = nil
-        errorMessage = nil
-        withAnimation { isAuthenticated = false }
+            APIService.shared.authToken = nil
+            OfflineCacheManager.shared.clear()
+            AppLogger.auth.info("Użytkownik wylogował się z aplikacji.")
+            currentUser = nil
+            errorMessage = nil
+            withAnimation { isAuthenticated = false }
+    }
+    
+    func loginWithGitHub() async {
+            errorMessage = nil
+            isLoading = true
+            defer { isLoading = false }
+            
+            do {
+                let token = try await OAuthManager.shared.authenticateWithGitHub()
+                APIService.shared.authToken = token
+                let user = try await APIService.shared.fetchCurrentUser()
+                self.currentUser = user
+                withAnimation { self.isAuthenticated = true }
+            } catch {
+                APIService.shared.authToken = nil
+                errorMessage = error.localizedDescription
+            }
     }
 }

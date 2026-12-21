@@ -274,3 +274,51 @@ struct ErrorStateCard: View {
         .accessibilityIdentifier("error_state_card")
     }
 }
+
+// MARK: - Baner trybu offline (Error Recovery)
+struct OfflineBannerView: View {
+    let lastSyncDate: Date?
+    let onRetry: () -> Void
+    
+    private var formattedSyncTime: String {
+        guard let lastSyncDate else { return "z pamięci podręcznej" }
+        let formatter = DateFormatter()
+        formatter.timeStyle = .short
+        return "ostatnia synchr. \(formatter.string(from: lastSyncDate))"
+    }
+    
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "wifi.slash")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(.orange)
+            
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Tryb offline — dane z pamięci podręcznej")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(CatchMeTheme.textPrimary)
+                
+                Text("Serwer chwilowo niedostępny (\(formattedSyncTime)).")
+                    .font(.system(size: 11))
+                    .foregroundColor(CatchMeTheme.textSecondary)
+            }
+            
+            Spacer()
+            
+            Button("Połącz", action: onRetry)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.orange)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Color.orange.opacity(0.14))
+                .cornerRadius(8)
+        }
+        .padding(12)
+        .background(Color.orange.opacity(0.08))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.orange.opacity(0.35), lineWidth: 1)
+        )
+        .cornerRadius(12)
+    }
+}

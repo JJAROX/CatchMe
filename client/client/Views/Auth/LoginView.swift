@@ -71,6 +71,41 @@ struct LoginView: View {
                     }
                     .accessibilityIdentifier("login_submit_button")
                     .padding(.top, 8)
+                    HStack {
+                                            Rectangle()
+                                                .fill(CatchMeTheme.borderGray)
+                                                .frame(height: 1)
+                                            Text("lub")
+                                                .font(.system(size: 12))
+                                                .foregroundColor(CatchMeTheme.textSecondary)
+                                                .padding(.horizontal, 8)
+                                            Rectangle()
+                                                .fill(CatchMeTheme.borderGray)
+                                                .frame(height: 1)
+                                        }
+                                        .padding(.vertical, 4)
+                                        
+                                        Button {
+                                            Task { await authVM.loginWithGitHub() }
+                                        } label: {
+                                            HStack(spacing: 10) {
+                                                Image(systemName: "person.badge.key.fill")
+                                                    .font(.system(size: 16))
+                                                Text("Kontynuuj przez GitHub (OAuth 2.0)")
+                                                    .font(.system(size: 15, weight: .semibold))
+                                            }
+                                            .foregroundColor(CatchMeTheme.textPrimary)
+                                            .frame(maxWidth: .infinity)
+                                            .frame(height: 52)
+                                            .background(Color.white)
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 12)
+                                                    .stroke(CatchMeTheme.borderGray, lineWidth: 1.5)
+                                            )
+                                            .cornerRadius(12)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityIdentifier("login_github_button")
                 }
             }
             .padding(.horizontal, 24)
