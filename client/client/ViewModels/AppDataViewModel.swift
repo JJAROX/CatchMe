@@ -107,4 +107,49 @@ final class AppDataViewModel: ObservableObject {
                 return nil
             }
     }
+    
+    func joinGroup(inviteCode: String) async -> Bool {
+            let trimmed = inviteCode.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else {
+                errorMessage = "Wpisz kod lub link zaproszenia."
+                return false
+            }
+            
+            isSubmitting = true
+            errorMessage = nil
+            defer { isSubmitting = false }
+            
+            do {
+                let joined = try await APIService.shared.joinGroup(inviteCode: trimmed)
+                if let idx = groups.firstIndex(where: { $0.id == joined.id }) {
+                    groups[idx] = joined
+                } else {
+                    groups.insert(joined, at: 0)
+                }
+                OfflineCacheManager.shared.save(groups: groups, meetings: meetings)
+                return true
+            } catch {
+                errorMessage = error.localizedDescription
+                return false
+            }
+    }
+        
+    func deleteMeeting(id: Int) async -> Bool {
+            isSubmitting = true
+            errorMessage = nil
+            defer { isSubmitting = false }
+            
+            do {
+                _ = try await APIService.shared.deleteMeeting(id: id)
+                meetings.removeAll { $0.id == id }
+                if let updatedGroups = try? await APIService.shared.fetchGroups() {
+                    groups = updatedGroups
+                }
+                OfflineCacheManager.shared.save(groups: groups, meetings: meetings)
+                return true
+            } catch {
+                errorMessage = error.localizedDescription
+                return false
+            }
+    }
 }

@@ -31,55 +31,104 @@ function rankProposedSlots(candidates, totalMembers) {
   return normalized;
 }
 
-function buildCandidatesForRange(rangeType, totalMembers) {
+const MONTHS_GENITIVE = [
+  'stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca',
+  'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia',
+];
+
+const MONTHS_SHORT = [
+  'sty', 'lut', 'mar', 'kwi', 'maj', 'cze',
+  'lip', 'sie', 'wrz', 'paź', 'lis', 'gru',
+];
+
+function getUpcomingWeekday(referenceDate, targetDay) {
+  const date = new Date(referenceDate);
+  date.setHours(12, 0, 0, 0);
+  const diff = (targetDay - date.getDay() + 7) % 7 || 7;
+  date.setDate(date.getDate() + diff);
+  return date;
+}
+
+function addDays(baseDate, days) {
+  const copy = new Date(baseDate);
+  copy.setDate(copy.getDate() + days);
+  return copy;
+}
+
+function formatPolishDate(date) {
+  const day = date.getDate();
+  const monthIdx = date.getMonth();
+  return {
+    dateSubtitle: `${day} ${MONTHS_GENITIVE[monthIdx]}`,
+    dateShort: `${day} ${MONTHS_SHORT[monthIdx]}`,
+  };
+}
+
+function buildCandidatesForRange(rangeType, totalMembers, referenceDate = new Date()) {
   const safeTotal = Math.max(1, Number(totalMembers) || 1);
 
   if (rangeType === 'week') {
+    const tue = getUpcomingWeekday(referenceDate, 2); // najbliższy wtorek
+    const wed = addDays(tue, 1);
+    const thu = addDays(tue, 2);
+
+    const tueFmt = formatPolishDate(tue);
+    const wedFmt = formatPolishDate(wed);
+    const thuFmt = formatPolishDate(thu);
+
     return [
       {
         id: 'tue-1830',
         title: 'Wtorek 18:30',
-        dateSubtitle: '20 października',
-        dateShort: '20 paź',
+        dateSubtitle: tueFmt.dateSubtitle,
+        dateShort: tueFmt.dateShort,
         availableCount: safeTotal,
       },
       {
         id: 'thu-1900',
         title: 'Czwartek 19:00',
-        dateSubtitle: '22 października',
-        dateShort: '22 paź',
+        dateSubtitle: thuFmt.dateSubtitle,
+        dateShort: thuFmt.dateShort,
         availableCount: Math.max(1, safeTotal - 1),
       },
       {
         id: 'wed-1730',
         title: 'Środa 17:30',
-        dateSubtitle: '21 października',
-        dateShort: '21 paź',
+        dateSubtitle: wedFmt.dateSubtitle,
+        dateShort: wedFmt.dateShort,
         availableCount: Math.max(1, safeTotal - 2),
       },
     ];
   }
 
+  const fri = getUpcomingWeekday(referenceDate, 5); // najbliższy piątek
+  const sat = addDays(fri, 1);
+  const sun = addDays(fri, 2);
+
+  const friFmt = formatPolishDate(fri);
+  const satFmt = formatPolishDate(sat);
+  const sunFmt = formatPolishDate(sun);
+
   return [
     {
       id: 'fri-1900',
       title: 'Piątek 19:00',
-      dateSubtitle: '23 października',
-      dateShort: '23 paź',
+      dateSubtitle: friFmt.dateSubtitle,
+      dateShort: friFmt.dateShort,
       availableCount: safeTotal,
     },
     {
       id: 'sat-1830',
       title: 'Sobota 18:30',
-      dateSubtitle: '24 października',
-      dateShort: '24 paź',
+      dateSubtitle: satFmt.dateSubtitle,
+      dateShort: satFmt.dateShort,
       availableCount: Math.max(1, safeTotal - 1),
     },
     {
       id: 'sun-1600',
       title: 'Niedziela 16:00',
-      dateSubtitle: '25 października',
-      dateShort: '25 paź',
+      dateSubtitle: sunFmt.dateSubtitle,
+      dateShort: sunFmt.dateShort,
       availableCount: Math.max(1, safeTotal - 2),
     },
   ];

@@ -58,6 +58,14 @@ CREATE TABLE IF NOT EXISTS meeting_votes (
     CONSTRAINT unique_meeting_vote UNIQUE (meeting_id, user_id)
 );
 
+CREATE TABLE IF NOT EXISTS group_members (
+    id SERIAL PRIMARY KEY,
+    group_id INT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    joined_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    CONSTRAINT unique_group_member UNIQUE (group_id, user_id)
+);
+
 ALTER TABLE meetings ADD COLUMN IF NOT EXISTS place_name VARCHAR(150);
 ALTER TABLE meetings ADD COLUMN IF NOT EXISTS address VARCHAR(255);
 ALTER TABLE meetings ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;

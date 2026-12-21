@@ -162,3 +162,50 @@ exports.voteForMeeting = async (req, res) => {
     res.status(500).json({ error: 'Nie udało się zapisać głosu.' });
   }
 };
+
+exports.deleteMeeting = async (req, res) => {
+  const meetingId = Number(req.params.id);
+
+  if (!Number.isInteger(meetingId) || meetingId <= 0) {
+    return res.status(400).json({ error: 'Nieprawidłowy identyfikator spotkania.' });
+  }
+
+  try {
+    const deleted = await pool.query(
+      'DELETE FROM meetings WHERE id = $1 RETURNING id, group_name',
+      [meetingId]
+    );
+
+    if (deleted.rows.length === 0) {
+      return res.status(404).json({ error: 'Spotkanie nie istnieje.' });
+    }
+
+    const { group_name: groupName } = deleted.rows[0];
+
+    // Odświeżenie podsumowania najbliższego spotkania w grupie
+    const latestRes = await pool.query(
+      `SELECT details FROM meetings
+       WHERE group_name = $1
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [groupName]
+    );
+
+    const nextMeetingLabel = latestRes.rows.length > 0
+      ? latestRes.rows[0].details
+      : 'Brak zaplanowanych spotkań';
+
+    await pool.query('UPDATE groups SET next_meeting = $1 WHERE name = $2', [
+      nextMeetingLabel,
+      groupName,
+    ]);
+
+    return res.status(200).json({
+      message: 'Spotkanie zostało usunięte.',
+      deleted_id: meetingId,
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Nie udało się usunąć spotkania.' });
+  }
+};

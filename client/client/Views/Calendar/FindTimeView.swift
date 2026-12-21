@@ -13,6 +13,33 @@ struct FindTimeView: View {
         selectedRangeIndex == 0 ? "weekend" : "week"
     }
     
+    private var weekendRangeText: String {
+            Self.formatUpcomingRange(startWeekday: 6, spanDays: 2) // 6 = Piątek w Calendar
+    }
+        
+    private var weekRangeText: String {
+            Self.formatUpcomingRange(startWeekday: 3, spanDays: 2) // 3 = Wtorek w Calendar
+    }
+        
+    private static func formatUpcomingRange(startWeekday: Int, spanDays: Int) -> String {
+            let cal = Calendar(identifier: .gregorian)
+            let today = cal.startOfDay(for: Date())
+            let currentWeekday = cal.component(.weekday, from: today)
+            let diff = (startWeekday - currentWeekday + 7) % 7
+            let daysToAdd = diff == 0 ? 7 : diff
+            
+            guard let start = cal.date(byAdding: .day, value: daysToAdd, to: today),
+                  let end = cal.date(byAdding: .day, value: spanDays, to: start) else {
+                return "Najbliższe dni"
+            }
+            
+            let shortMonths = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]
+            let d1 = cal.component(.day, from: start)
+            let d2 = cal.component(.day, from: end)
+            let m2 = shortMonths[cal.component(.month, from: end) - 1]
+            return "\(d1)–\(d2) \(m2)"
+    }
+    
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 20) {
@@ -35,7 +62,7 @@ struct FindTimeView: View {
                     
                     HStack(spacing: 12) {
                         TimeRangeCard(
-                            dates: "23–25 paź",
+                            dates: weekendRangeText,
                             label: "Najbliższy weekend",
                             isSelected: selectedRangeIndex == 0
                         ) {
@@ -44,7 +71,7 @@ struct FindTimeView: View {
                         .accessibilityIdentifier("range_weekend_button")
                         
                         TimeRangeCard(
-                            dates: "19–25 paź",
+                            dates: weekRangeText,
                             label: "Ten tydzień",
                             isSelected: selectedRangeIndex == 1
                         ) {

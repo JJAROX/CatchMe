@@ -14,6 +14,7 @@ struct LoginView: View {
                 .font(.system(size: 26, weight: .regular))
                 .foregroundColor(CatchMeTheme.primaryGreen)
                 .padding(.top, 60)
+            Image("CatchMeLogo").resizable().scaledToFit().frame(height: 64)
             
             Spacer()
             

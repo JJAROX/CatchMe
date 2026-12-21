@@ -102,6 +102,15 @@ final class APIService {
         try await getRequest(endpoint: "/meetings", requiresAuth: true)
     }
     
+    func joinGroup(inviteCode: String) async throws -> GroupModel {
+        let body = ["invite_code": inviteCode]
+        return try await postRequest(endpoint: "/groups/join", body: body, requiresAuth: true)
+    }
+        
+    func deleteMeeting(id: Int) async throws -> MessageResponse {
+        try await deleteRequest(endpoint: "/meetings/\(id)", requiresAuth: true)
+    }
+    
     func createMeetingVote(
         dayLabel: String,
         monthLabel: String,
@@ -272,5 +281,18 @@ final class APIService {
             AppLogger.network.error("Błąd dekodowania JSON dla typu \(String(describing: T.self), privacy: .public): \(error.localizedDescription, privacy: .public)")
             throw APIError.decodingError
         }
+    }
+    
+    private func deleteRequest<T: Decodable>(endpoint: String, requiresAuth: Bool) async throws -> T {
+            guard let url = URL(string: baseURL + endpoint) else { throw APIError.invalidURL }
+            var request = URLRequest(url: url)
+            request.httpMethod = "DELETE"
+            request.timeoutInterval = 10
+            
+            if requiresAuth, let token = authToken {
+                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            }
+            
+            return try await performRequest(request, endpoint: endpoint, allowRetry: false)
     }
 }
